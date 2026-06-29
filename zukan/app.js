@@ -58,14 +58,6 @@ function createUserCardHTML(human) {
       <h3 class="card-title">${escapeHTML(human.name)}</h3>
       <div class="card-scientific">${escapeHTML(human.scientificName)}</div>
       <p class="card-description">${escapeHTML(human.description)}</p>
-      
-      <div class="card-footer" onclick="event.stopPropagation();">
-        <button class="react-btn" data-id="${human.id}">
-          <span class="react-emoji">🙌</span>
-          <span>あるある</span>
-          <span class="react-count">0</span>
-        </button>
-      </div>
     </article>
   `;
 }
@@ -82,25 +74,8 @@ function parseCardsFromDOM() {
     const description = cardEl.querySelector(".card-description")?.textContent.trim() || "";
     const image = cardEl.querySelector(".card-image")?.getAttribute("src") || "";
     
-    // Get likes count (restore from localStorage if exists, otherwise read from HTML)
-    const likeCountEl = cardEl.querySelector(".react-count");
-    let likes = parseInt(likeCountEl?.textContent.trim() || "0");
-    
-    const savedLikes = localStorage.getItem(`likes_${id}`);
-    if (savedLikes !== null) {
-      likes = parseInt(savedLikes);
-      if (likeCountEl) likeCountEl.textContent = likes;
-    }
-    
     // Bind click events directly
     cardEl.addEventListener("click", () => openDetail(id));
-    
-    // Bind like button click
-    const reactBtn = cardEl.querySelector(".react-btn");
-    if (reactBtn) {
-      reactBtn.setAttribute("data-id", id);
-      reactBtn.addEventListener("click", (e) => handleLike(id, e));
-    }
     
     return {
       id,
@@ -108,7 +83,6 @@ function parseCardsFromDOM() {
       scientificName,
       description,
       image,
-      likes,
       element: cardEl
     };
   });
@@ -150,44 +124,6 @@ function filterCards() {
   } else {
     if (noResultsEl) noResultsEl.remove();
   }
-}
-
-// ==========================================================================
-// Interactions
-// ==========================================================================
-function handleLike(id, event) {
-  const human = weirdHumans.find(h => h.id === id);
-  if (!human) return;
-
-  human.likes += 1;
-  localStorage.setItem(`likes_${id}`, human.likes);
-
-  // Update UI instantly
-  const countSpan = human.element.querySelector(".react-count");
-  if (countSpan) {
-    countSpan.textContent = human.likes;
-  }
-
-  // Floating Emoji Effect
-  createFloatingEmoji(event.clientX, event.clientY);
-}
-
-const emojis = ["😲", "🤣", "😂", "😭", "💡", "🙌", "👍", "💯", "🤝", "🔥"];
-function createFloatingEmoji(x, y) {
-  const emoji = document.createElement("div");
-  emoji.className = "floating-emoji";
-  emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-  emoji.style.left = `${x}px`;
-  emoji.style.top = `${y}px`;
-  
-  const randomXOffset = (Math.random() - 0.5) * 120;
-  emoji.style.setProperty("--x-offset", `${randomXOffset}px`);
-  
-  document.body.appendChild(emoji);
-  
-  emoji.addEventListener("animationend", () => {
-    emoji.remove();
-  });
 }
 
 // Search Listener
@@ -299,6 +235,7 @@ function escapeHTML(str) {
   if (!str) return "";
   return str
     .replace(/&/g, "&amp;")
+    .replace(/<[/]/g, "&lt;/")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
