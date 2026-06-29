@@ -35,12 +35,6 @@
       <input type="text" id="search-input" placeholder="生態名や特徴で検索..." autocomplete="off">
       <span class="search-icon">🔍</span>
     </div>
-    <div class="category-filters" id="category-filters">
-      <button class="filter-btn active" data-category="all">すべて</button>
-      <button class="filter-btn" data-category="home">お家</button>
-      <button class="filter-btn" data-category="social">対人</button>
-      <button class="filter-btn" data-category="street">街中</button>
-    </div>
   </nav>
 
   <main class="main-content">
@@ -54,10 +48,9 @@
       コピーして、このコメントのすぐ下（cards-container の中）に貼り付けて編集してください。
       ======================================================================
       
-      <article class="card" data-id="microwave_stopper" data-category="home">
+      <article class="card" data-id="microwave_stopper">
         <!-- 
           - data-id: 他のカードと重複しない固有のID（半角英数字）を指定してください。あるある数（いいね）の保存に使用されます。
-          - data-category: 生息地カテゴリを指定します。"home"（お家）, "social"（対人）, "street"（街中）のいずれか。
         -->
         
         <!-- 1. 画像エリア（imagesフォルダ内の画像パスを指定してください） -->
@@ -65,33 +58,19 @@
           <img class="card-image" src="images/microwave_stopper.png" alt="生態名" loading="lazy">
         </div>
         
-        <!-- 2. カテゴリ表示名（お家 / 対人 / 街中 など） -->
-        <div class="card-category">お家 (Home)</div>
-        
-        <!-- 3. 生態の名前（和名・通称） -->
+        <!-- 2. 生態の名前（和名・通称） -->
         <h3 class="card-title">レンジの残り1秒阻止人</h3>
         
-        <!-- 4. 学名風の名称（英語・ラテン語風） -->
+        <!-- 3. 学名風の名称（英語・ラテン語風） -->
         <div class="card-scientific">Micro-waveus One-secondus</div>
         
-        <!-- 5. 生態・特徴の解説本文 -->
+        <!-- 4. 生態・特徴の解説本文 -->
         <p class="card-description">
           電子レンジの温め終了音が鳴る『ピー！』という音を嫌い、残り時間『0:01』の瞬間に停止ボタンを押すことに命を懸ける人間。
         </p>
         
-        <!-- 6. フッターエリア（遭遇難易度とあるあるボタン） -->
+        <!-- 5. フッターエリア（あるあるボタン） -->
         <div class="card-footer" onclick="event.stopPropagation();">
-          <div class="rarity-container">
-            <span class="rarity-label">遭遇難易度:</span>
-            <div class="stars">
-              <!-- ★の数を調整します。「active」クラスがついている★が黄色く点灯します（最大5つ） -->
-              <span class="star active">★</span>
-              <span class="star active">★</span>
-              <span class="star active">★</span>
-              <span class="star active">★</span>
-              <span class="star">★</span>
-            </div>
-          </div>
           <button class="react-btn" data-id="microwave_stopper">
             <span class="react-emoji">🙌</span>
             <span>あるある</span>
@@ -145,24 +124,6 @@
           <div class="form-group">
             <label for="new-scientific">学名風の名称</label>
             <input type="text" id="new-scientific" placeholder="例：Micro-waveus One-secondus">
-          </div>
-          <div class="form-group">
-            <label for="new-category">生息地（カテゴリ）</label>
-            <select id="new-category">
-              <option value="home">お家 (Home)</option>
-              <option value="social">対人 (Social)</option>
-              <option value="street">街中 (Street)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>遭遇難易度（レア度）</label>
-            <div class="rating-input">
-              <input type="radio" name="danger" id="star5" value="5"><label for="star5">★</label>
-              <input type="radio" name="danger" id="star4" value="4"><label for="star4">★</label>
-              <input type="radio" name="danger" id="star3" value="3" checked><label for="star3">★</label>
-              <input type="radio" name="danger" id="star2" value="2"><label for="star2">★</label>
-              <input type="radio" name="danger" id="star1" value="1"><label for="star1">★</label>
-            </div>
           </div>
           <div class="form-group">
             <label for="new-description">生態・特徴の解説 <span class="required">*</span></label>

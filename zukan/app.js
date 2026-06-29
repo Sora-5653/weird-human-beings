@@ -3,17 +3,10 @@
 // ==========================================================================
 const DEFAULT_AVATAR_SVG = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><circle cx="50" cy="50" r="46" fill="%23e2e8f0" stroke="%23cbd5e1" stroke-width="4"/><circle cx="50" cy="40" r="18" fill="%23a8e6cf"/><path d="M25 78 C25 60, 75 60, 75 78" fill="none" stroke="%23aed9e0" stroke-width="8" stroke-linecap="round"/><circle cx="43" cy="38" r="3" fill="%232d3748"/><circle cx="57" cy="38" r="3" fill="%232d3748"/><path d="M47 48 Q50 51, 53 48" fill="none" stroke="%232d3748" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 
-const CATEGORY_NAMES = {
-  home: "お家 (Home)",
-  social: "対人 (Social)",
-  street: "街中 (Street)"
-};
-
 // ==========================================================================
 // State Management
 // ==========================================================================
 let weirdHumans = [];
-let currentCategory = "all";
 let searchQuery = "";
 
 // ==========================================================================
@@ -21,7 +14,6 @@ let searchQuery = "";
 // ==========================================================================
 const cardsContainer = document.getElementById("cards-container");
 const searchInput = document.getElementById("search-input");
-const categoryFilters = document.getElementById("category-filters");
 
 // Modals
 const detailModal = document.getElementById("detail-modal");
@@ -40,16 +32,7 @@ const addForm = document.getElementById("add-zukan-form");
 // Load and Parse Cards
 // ==========================================================================
 
-// Helper to render stars in modal
-function renderStars(rating) {
-  let starsHTML = "";
-  for (let i = 1; i <= 5; i++) {
-    starsHTML += `<span class="star ${i <= rating ? 'active' : ''}">★</span>`;
-  }
-  return starsHTML;
-}
-
-// Render user-added cards from localStorage to the DOM
+// Render user-added cards from localStorage to the DOM on load
 function loadUserAddedCards() {
   const stored = localStorage.getItem("user_added_weird_humans");
   if (stored) {
@@ -68,20 +51,15 @@ function loadUserAddedCards() {
 // Template for rendering user-added cards
 function createUserCardHTML(human) {
   return `
-    <article class="card" data-id="${human.id}" data-category="${human.category}">
+    <article class="card" data-id="${human.id}">
       <div class="card-image-wrapper">
         <img class="card-image" src="${human.image}" alt="${escapeHTML(human.name)}" loading="lazy">
       </div>
-      <div class="card-category">${CATEGORY_NAMES[human.category] || human.category}</div>
       <h3 class="card-title">${escapeHTML(human.name)}</h3>
       <div class="card-scientific">${escapeHTML(human.scientificName)}</div>
       <p class="card-description">${escapeHTML(human.description)}</p>
       
       <div class="card-footer" onclick="event.stopPropagation();">
-        <div class="rarity-container">
-          <span class="rarity-label">遭遇難易度:</span>
-          <div class="stars">${renderStars(human.rarity)}</div>
-        </div>
         <button class="react-btn" data-id="${human.id}">
           <span class="react-emoji">🙌</span>
           <span>あるある</span>
@@ -101,12 +79,8 @@ function parseCardsFromDOM() {
     
     const name = cardEl.querySelector(".card-title")?.textContent.trim() || "";
     const scientificName = cardEl.querySelector(".card-scientific")?.textContent.trim() || "";
-    const category = cardEl.getAttribute("data-category") || "home";
     const description = cardEl.querySelector(".card-description")?.textContent.trim() || "";
     const image = cardEl.querySelector(".card-image")?.getAttribute("src") || "";
-    
-    // Count active stars
-    const activeStars = cardEl.querySelectorAll(".stars .star.active").length;
     
     // Get likes count (restore from localStorage if exists, otherwise read from HTML)
     const likeCountEl = cardEl.querySelector(".react-count");
@@ -132,8 +106,6 @@ function parseCardsFromDOM() {
       id,
       name,
       scientificName,
-      category,
-      rarity: activeStars,
       description,
       image,
       likes,
@@ -147,12 +119,11 @@ function parseCardsFromDOM() {
 // ==========================================================================
 function filterCards() {
   weirdHumans.forEach(human => {
-    const matchesCategory = currentCategory === "all" || human.category === currentCategory;
     const matchesSearch = human.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
                           human.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
                           human.scientificName.toLowerCase().includes(searchQuery.toLowerCase());
     
-    if (matchesCategory && matchesSearch) {
+    if (matchesSearch) {
       human.element.style.display = ""; // Show
     } else {
       human.element.style.display = "none"; // Hide
@@ -219,19 +190,10 @@ function createFloatingEmoji(x, y) {
   });
 }
 
-// Search & Filter Listeners
+// Search Listener
 searchInput.addEventListener("input", (e) => {
   searchQuery = e.target.value.trim();
   filterCards();
-});
-
-categoryFilters.addEventListener("click", (e) => {
-  if (e.target.classList.contains("filter-btn")) {
-    document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("active"));
-    e.target.classList.add("active");
-    currentCategory = e.target.getAttribute("data-category");
-    filterCards();
-  }
 });
 
 // ==========================================================================
@@ -246,16 +208,8 @@ function openDetail(id) {
       <div class="modal-detail-img-wrapper">
         <img class="modal-detail-img" src="${human.image}" alt="${escapeHTML(human.name)}">
       </div>
-      <div class="modal-detail-category">${CATEGORY_NAMES[human.category] || human.category}</div>
       <h2 class="modal-detail-title">${escapeHTML(human.name)}</h2>
       <div class="modal-detail-scientific">${escapeHTML(human.scientificName)}</div>
-      
-      <div class="modal-detail-meta">
-        <div class="rarity-container">
-          <span class="rarity-label">遭遇難易度:</span>
-          <div class="stars">${renderStars(human.rarity)}</div>
-        </div>
-      </div>
     </div>
     
     <div class="modal-detail-body">
@@ -309,18 +263,12 @@ addForm.addEventListener("submit", (e) => {
 
   const name = document.getElementById("new-name").value.trim();
   const scientificName = document.getElementById("new-scientific").value.trim() || "Homo sapiens abnormalis";
-  const category = document.getElementById("new-category").value;
   const description = document.getElementById("new-description").value.trim();
   
-  const ratingChecked = document.querySelector('input[name="danger"]:checked');
-  const rarity = ratingChecked ? parseInt(ratingChecked.value) : 3;
-
   const newHuman = {
     id: "user_" + Date.now(),
     name,
     scientificName,
-    category,
-    rarity,
     description,
     image: DEFAULT_AVATAR_SVG
   };
